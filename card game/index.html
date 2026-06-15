@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Puff N' Process® – Couples Edition Card Game</title>
+  <meta name="description" content="Elevate, reflect, and connect with Puff N' Process Couples Edition. An interactive 3D conversation card game designed to strengthen communication, intimacy, and vulnerability.">
+  
+  <!-- Modern Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Core CSS -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- Ambient Smoke Canvas Background -->
+  <canvas id="smoke-canvas"></canvas>
+
+  <!-- Premium Header -->
+  <header class="app-header">
+    <div class="header-container">
+      <div class="logo-area">
+        <h1 class="logo-title">PUFF N' PROCESS®</h1>
+        <span class="logo-subtitle">COUPLES EDITION</span>
+      </div>
+      <nav class="app-nav">
+        <button class="nav-btn active" data-tab="game-tab" id="nav-game">
+          <span class="nav-icon">🎮</span> Play Game
+        </button>
+        <button class="nav-btn" data-tab="explorer-tab" id="nav-explorer">
+          <span class="nav-icon">🎴</span> Deck Explorer
+        </button>
+        <button class="nav-btn" data-tab="print-tab" id="nav-print">
+          <span class="nav-icon">🖨️</span> Print Studio
+        </button>
+        <button class="nav-btn" data-tab="mockup-tab" id="nav-mockup">
+          <span class="nav-icon">📦</span> Packaging & Mockups
+        </button>
+      </nav>
+      <div class="sound-control">
+        <button id="sound-toggle" class="icon-btn" title="Toggle Sound FX">
+          <span class="sound-icon">🔊</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="app-main">
+    <div class="container">
+
+      <!-- ================= PLAY GAME TAB ================= -->
+      <section id="game-tab" class="tab-content active-tab">
+        <div class="game-layout">
+          
+          <!-- Game Settings & Session Stats Panel -->
+          <div class="game-control-panel glass">
+            <h2 class="panel-title">Session Tracker</h2>
+            <p class="panel-desc">Elevate • Reflect • Connect</p>
+            
+            <div class="players-setup">
+              <div class="input-group">
+                <label for="player1-name">Player 1</label>
+                <input type="text" id="player1-name" value="Partner A" placeholder="Name">
+              </div>
+              <div class="input-group">
+                <label for="player2-name">Player 2</label>
+                <input type="text" id="player2-name" value="Partner B" placeholder="Name">
+              </div>
+            </div>
+
+            <div class="turn-indicator" id="turn-display">
+              It's <span id="current-player-name">Partner A</span>'s turn
+            </div>
+
+            <!-- Tracker Scores / Skip counters -->
+            <div class="tracker-scores">
+              <div class="score-card player-a-score">
+                <div class="player-label" id="score-lbl-a">Partner A</div>
+                <div class="score-row">
+                  <div class="score-stat answer-stat">
+                    <span class="stat-count" id="p1-answers">0</span>
+                    <span class="stat-lbl">Connected 💜</span>
+                  </div>
+                  <div class="score-stat skip-stat">
+                    <span class="stat-count" id="p1-skips">0</span>
+                    <span class="stat-lbl">Blunt Hits 🌿</span>
+                  </div>
+                </div>
+              </div>
+              <div class="score-card player-b-score">
+                <div class="player-label" id="score-lbl-b">Partner B</div>
+                <div class="score-row">
+                  <div class="score-stat answer-stat">
+                    <span class="stat-count" id="p2-answers">0</span>
+                    <span class="stat-lbl">Connected 💜</span>
+                  </div>
+                  <div class="score-stat skip-stat">
+                    <span class="stat-count" id="p2-skips">0</span>
+                    <span class="stat-lbl">Blunt Hits 🌿</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Game Actions -->
+            <div class="game-modes">
+              <h3>Choose Categories</h3>
+              <div class="category-filters">
+                <label class="checkbox-container">
+                  <input type="checkbox" id="cat-blunt-chk" checked>
+                  <span class="custom-chk blunt-chk"></span> Let's Be Blunt 🌿
+                </label>
+                <label class="checkbox-container">
+                  <input type="checkbox" id="cat-process-chk" checked>
+                  <span class="custom-chk process-chk"></span> Puff N' Process 💜
+                </label>
+              </div>
+              
+              <div class="deck-stats">
+                Cards Remaining: <span id="cards-remaining-count">60</span> / 60
+              </div>
+
+              <div class="action-buttons-stack">
+                <button id="draw-card-btn" class="primary-btn pulse-glow">Draw Next Card</button>
+                <button id="reset-game-btn" class="secondary-btn">Reset Session</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Playable Interactive 3D Card Area -->
+          <div class="card-play-area">
+            <div class="card-instructions">
+              <span class="swipe-hint">Click / Tap the card to flip it over</span>
+            </div>
+
+            <div class="card-scene">
+              <!-- Interactive 3D card element -->
+              <div class="card-3d" id="active-game-card">
+                
+                <!-- Front of Card (Question Card) -->
+                <div class="card-face card-front" id="active-card-front">
+                  <div class="card-border-glow"></div>
+                  <div class="card-header">
+                    <span class="card-icon" id="game-card-icon">🌿</span>
+                    <span class="card-category-name" id="game-card-category">LET'S BE BLUNT</span>
+                    <span class="card-number" id="game-card-number">#1</span>
+                  </div>
+                  <div class="card-body">
+                    <p class="card-question-text" id="game-card-text">Draw a card to begin your connection journey.</p>
+                  </div>
+                  <!-- Smoke outline silhouette embedded -->
+                  <div class="card-artwork-bg"></div>
+                  <div class="card-footer">
+                    <span class="card-brand">PUFF N' PROCESS®</span>
+                  </div>
+                </div>
+
+                <!-- Back of Card (Universal) -->
+                <div class="card-face card-back">
+                  <div class="card-border-glow"></div>
+                  <div class="card-back-content">
+                    <div class="logo-circle">
+                      <img src="assets/smoke_couple.png" alt="Puff N' Process Smoke Couple Outlines" class="logo-couple-img">
+                    </div>
+                    <h2 class="card-back-title">PUFF N' PROCESS®</h2>
+                    <span class="card-back-sub">COUPLES EDITION</span>
+                    <div class="divider-gold"></div>
+                    <p class="card-back-tagline">Elevate • Reflect • Connect</p>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+
+            <!-- Post-Draw Options (Answer / Skip Buttons) -->
+            <div class="interaction-buttons hidden" id="card-interaction-controls">
+              <button id="btn-answer" class="btn-action answer-btn">
+                <span class="btn-icon">💜</span> Answer &amp; Connect
+              </button>
+              <button id="btn-skip" class="btn-action skip-btn">
+                <span class="btn-icon">🌿</span> Hit the Blunt &amp; Skip
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+
+      <!-- ================= DECK EXPLORER TAB ================= -->
+      <section id="explorer-tab" class="tab-content">
+        <div class="explorer-header-bar glass">
+          <div class="explorer-search">
+            <input type="text" id="explorer-search-input" placeholder="Search cards (e.g. 'love', 'healing', 'bedroom')...">
+            <span class="search-icon">🔍</span>
+          </div>
+          
+          <div class="explorer-filters">
+            <button class="filter-chip active" data-filter="all">All Cards</button>
+            <button class="filter-chip" data-filter="blunt">🌿 Let's Be Blunt</button>
+            <button class="filter-chip" data-filter="process">💜 Puff N' Process</button>
+            <button class="filter-chip" data-filter="instruction">ℹ️ Instructions</button>
+            <button class="secondary-btn" id="btn-flip-all-explorer">Toggle All Backs</button>
+          </div>
+        </div>
+
+        <!-- Cards Grid -->
+        <div class="cards-grid" id="explorer-cards-grid">
+          <!-- Dynamic cards list -->
+        </div>
+      </section>
+
+
+      <!-- ================= PRINT STUDIO TAB ================= -->
+      <section id="print-tab" class="tab-content">
+        <div class="print-control-panel glass">
+          <div class="print-info">
+            <h2>Card Print Studio</h2>
+            <p>Export or print the complete deck onto standard **Letter** or **A4** sheets. We've arranged the pages so that fronts and backs pair perfectly for double-sided printing. Cards print at exact poker dimensions (**2.5" x 3.5"**).</p>
+          </div>
+
+          <div class="print-options">
+            <div class="option-row">
+              <label class="toggle-container">
+                <input type="checkbox" id="print-crop-marks" checked>
+                <span class="toggle-slider"></span>
+                Show Crop &amp; Bleed Marks
+              </label>
+              <label class="toggle-container">
+                <input type="checkbox" id="print-bleed-area" checked>
+                <span class="toggle-slider"></span>
+                Include 0.125" (3mm) Color Bleed
+              </label>
+            </div>
+
+            <div class="option-row">
+              <div class="select-group">
+                <label for="print-deck-select">Filter to Print:</label>
+                <select id="print-deck-select">
+                  <option value="all">Complete Deck (61 Cards)</option>
+                  <option value="blunt">Let's Be Blunt Deck Only (30 Cards)</option>
+                  <option value="process">Puff N' Process Deck Only (30 Cards)</option>
+                  <option value="instruction">Instruction Card Only</option>
+                </select>
+              </div>
+              <button class="primary-btn pulse-glow" id="btn-trigger-print">
+                🖨️ Print / Save PDF
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Printable Sheets Container -->
+        <div class="print-sheets-preview" id="print-sheets-container">
+          <!-- Dynamically populated sheets of 9 cards (3x3 grid) -->
+        </div>
+      </section>
+
+
+      <!-- ================= PACKAGING & MOCKUPS TAB ================= -->
+      <section id="mockup-tab" class="tab-content">
+        <div class="mockup-layout">
+          
+          <!-- Beautiful Visual Art & Carousel of renders -->
+          <div class="mockup-showcase-panel glass">
+            <h2>Visual Mockups</h2>
+            <p class="panel-desc">Retail-ready box renders and brand artwork</p>
+            
+            <div class="mockup-slider">
+              <div class="mockup-slide active" id="slide-front">
+                <img src="assets/box_front_mockup.png" alt="Puff N' Process Box Front Mockup" class="mockup-image">
+                <div class="slide-caption">Box Front Artwork Mockup</div>
+              </div>
+              <div class="mockup-slide" id="slide-back">
+                <img src="assets/box_back_mockup.png" alt="Puff N' Process Box Back Mockup" class="mockup-image">
+                <div class="slide-caption">Box Back &amp; Rules Mockup</div>
+              </div>
+              <div class="mockup-slide" id="slide-logo">
+                <img src="assets/smoke_couple.png" alt="Puff N' Process Smoke Couple Logo" class="mockup-image">
+                <div class="slide-caption">Universal Smoke Outline Silhouette Artwork</div>
+              </div>
+            </div>
+
+            <div class="mockup-slider-nav">
+              <button class="slider-dot active" data-slide="slide-front"></button>
+              <button class="slider-dot" data-slide="slide-back"></button>
+              <button class="slider-dot" data-slide="slide-logo"></button>
+            </div>
+          </div>
+
+          <!-- Product brief & technical specifications -->
+          <div class="brief-panel glass">
+            <h2>Product Brief</h2>
+            <div class="specs-grid">
+              <div class="spec-item">
+                <span class="spec-label">Brand Name</span>
+                <span class="spec-val">Puff N' Process®</span>
+              </div>
+              <div class="spec-item">
+                <span class="spec-label">Edition</span>
+                <span class="spec-val">Couples Edition</span>
+              </div>
+              <div class="spec-item">
+                <span class="spec-label">Tagline</span>
+                <span class="spec-val">Elevate • Reflect • Connect</span>
+              </div>
+              <div class="spec-item">
+                <span class="spec-label">Card Count</span>
+                <span class="spec-val">61 Cards (30 Blunt, 30 Process, 1 Inst.)</span>
+              </div>
+              <div class="spec-item">
+                <span class="spec-label">Dimensions</span>
+                <span class="spec-val">2.5" x 3.5" (Standard Poker Size)</span>
+              </div>
+              <div class="spec-item">
+                <span class="spec-label">Finish</span>
+                <span class="spec-val">Matte Linen Card Stock</span>
+              </div>
+              <div class="spec-item">
+                <span class="spec-label">Packaging</span>
+                <span class="spec-val">Custom tuck box, Matte Black with Gold foil</span>
+              </div>
+              <div class="spec-item">
+                <span class="spec-label">Game Mechanic</span>
+                <span class="spec-val">"Skip the question? Hit the blunt. Answer the question? Build the connection."</span>
+              </div>
+            </div>
+
+            <div class="brief-details">
+              <h3>Gameplay Concept</h3>
+              <p>Created for couples who enjoy cannabis-friendly environments, wellness nights, and deeper intimacy. By combining spicy, flirtatious questions ("Let's Be Blunt") with deep reflective therapy-inspired prompts ("Puff N' Process"), the game provides an organic transition from playful spark to deep emotional healing.</p>
+              
+              <h3>Visual Aesthetic</h3>
+              <p>Designed with a premium dark mode matte-black theme. Green smoke represent playful exploration while deep purple represents emotional depth, tied together with elegant gold typography. The smoke-couple outlines offer a modern, romantic visual that is both luxurious and highly inclusive.</p>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <footer class="app-footer">
+    <div class="footer-container">
+      <p>&copy; 2026 Puff N' Process® Couples Edition. Created by Puff N' Process® &amp; Brushes N' Blunts®.</p>
+      <div class="footer-links">
+        <a href="#nav-game" id="footer-to-game">Start Playing</a>
+        <a href="#nav-print" id="footer-to-print">Download/Print Deck</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Sound Synth Script & Controller Logic -->
+  <script src="app.js"></script>
+</body>
+</html>
